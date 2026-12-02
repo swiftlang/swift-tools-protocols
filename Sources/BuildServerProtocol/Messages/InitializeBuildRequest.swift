@@ -266,6 +266,9 @@ public struct InitializeBuildResponseDataKind: RawRepresentable, Hashable, Codab
 }
 
 public struct SourceKitInitializeBuildResponseData: LSPAnyCodable, Codable, Sendable {
+  /// Whether the server implements the `sourcekit/textDocument/buildSettings` request.
+  public var buildSettingsProvider: Bool?
+
   /// The directory to which the index store is written during compilation, ie. the path passed to `-index-store-path`
   /// for `swiftc` or `clang` invocations
   public var indexDatabasePath: String?
@@ -302,6 +305,7 @@ public struct SourceKitInitializeBuildResponseData: LSPAnyCodable, Codable, Send
   }
 
   public init(
+    buildSettingsProvider: Bool? = nil,
     indexDatabasePath: String? = nil,
     indexStorePath: String? = nil,
     outputPathsProvider: Bool? = nil,
@@ -309,6 +313,7 @@ public struct SourceKitInitializeBuildResponseData: LSPAnyCodable, Codable, Send
     sourceKitOptionsProvider: Bool? = nil,
     watchers: [FileSystemWatcher]? = nil
   ) {
+    self.buildSettingsProvider = buildSettingsProvider
     self.indexDatabasePath = indexDatabasePath
     self.indexStorePath = indexStorePath
     self.outputPathsProvider = outputPathsProvider

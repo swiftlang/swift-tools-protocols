@@ -15,6 +15,7 @@ add_library(BuildServerProtocol
   Messages/TaskFinishNotification.swift
   Messages/TaskProgressNotification.swift
   Messages/TaskStartNotification.swift
+  Messages/TextDocumentBuildSettingsRequest.swift
   Messages/TextDocumentSourceKitOptionsRequest.swift
   Messages/WorkspaceBuildTargetsRequest.swift
   Messages/WorkspaceWaitForBuildSystemUpdates.swift
@@ -22,6 +23,7 @@ add_library(BuildServerProtocol
   SupportTypes/BuildTarget.swift
   SupportTypes/MessageType.swift
   SupportTypes/MillisecondsSince1970Date.swift
+  SupportTypes/SourceKitRequestPriority.swift
   SupportTypes/StatusCode.swift
   SupportTypes/TaskId.swift
   SupportTypes/TextDocumentIdentifier.swift)

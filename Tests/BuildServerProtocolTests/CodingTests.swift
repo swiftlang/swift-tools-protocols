@@ -67,4 +67,47 @@ final class CodingTests: XCTestCase {
         """
     )
   }
+
+  func testBuildSettingsRequestWithoutTargetCoding() throws {
+    checkCoding(
+      TextDocumentBuildSettingsRequest(
+        textDocument: TextDocumentIdentifier(try DocumentURI(string: "file:///a.swift")),
+        language: .swift,
+        purpose: .editor,
+        priority: .interactive
+      ),
+      json: """
+        {
+          "language" : "swift",
+          "priority" : "interactive",
+          "purpose" : "editor",
+          "textDocument" : {
+            "uri" : "file:///a.swift"
+          }
+        }
+        """
+    )
+  }
+
+  func testBuildSettingsResponseCoding() throws {
+    checkCoding(
+      TextDocumentBuildSettingsResponse(
+        compilerArguments: ["-module-name", "A"],
+        target: BuildTargetIdentifier(uri: try DocumentURI(string: "target://a")),
+        toolchain: "com.example.toolchain"
+      ),
+      json: """
+        {
+          "compilerArguments" : [
+            "-module-name",
+            "A"
+          ],
+          "target" : {
+            "uri" : "target://a"
+          },
+          "toolchain" : "com.example.toolchain"
+        }
+        """
+    )
+  }
 }
