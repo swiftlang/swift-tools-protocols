@@ -21,6 +21,8 @@ import class Foundation.Pipe
 import WinSDK
 #elseif canImport(Android)
 import Android
+#elseif canImport(Darwin)
+import Darwin
 #endif
 
 class ConnectionTests: XCTestCase {
@@ -300,6 +302,84 @@ class ConnectionTests: XCTestCase {
 
     try await fulfillmentOfOrThrow(expectation)
   }
+
+  #if canImport(Darwin)
+  func testReceiveLoopDoesNotAccumulateReads() async throws {
+    let messageCount = 2000
+    let maximumGrowth = 10 * 1024 * 1024
+
+    let to = Pipe()
+    let from = Pipe()
+    let allReceived = self.expectation(description: "all messages received")
+    allReceived.expectedFulfillmentCount = messageCount
+    let closed = self.expectation(description: "closed")
+
+    final class FulfillingHandler: MessageHandler {
+      let expectation: XCTestExpectation
+
+      init(expectation: XCTestExpectation) {
+        self.expectation = expectation
+      }
+
+      func handle(_: some NotificationType) {
+        expectation.fulfill()
+      }
+
+      func handle<Request: RequestType>(
+        _ request: Request,
+        id: RequestID,
+        reply: @escaping (LSPResult<Request.Response>) -> Void
+      ) {}
+    }
+
+    func mallocBytesInUse() -> Int {
+      var statistics = malloc_statistics_t()
+      malloc_zone_statistics(nil, &statistics)
+      return Int(statistics.size_in_use)
+    }
+
+    let conn = JSONRPCConnection(
+      name: "test",
+      protocol: MessageRegistry(requests: [], notifications: [EchoNotification.self]),
+      receiveFD: to.fileHandleForReading,
+      sendFD: from.fileHandleForWriting
+    )
+
+    let notification = try JSONEncoder().encode(JSONRPCMessage.notification(EchoNotification(string: "hello!")))
+    var framedNotification = Data("Content-Length: \(notification.count)\r\n\r\n".utf8)
+    framedNotification.append(notification)
+    let messages = Data(Array(repeating: framedNotification, count: messageCount).joined())
+
+    let bytesInUseBefore = mallocBytesInUse()
+
+    conn.start(
+      receiveHandler: FulfillingHandler(expectation: allReceived),
+      closeHandler: {
+        closed.fulfill()
+
+        // Keep the pipes alive until we close the connection.
+        withExtendedLifetime((to, from)) {}
+      }
+    )
+
+    DispatchQueue.global().async {
+      assertNoThrow {
+        try to.fileHandleForWriting.write(contentsOf: messages)
+      }
+    }
+    try await fulfillmentOfOrThrow(allReceived)
+
+    let growth = mallocBytesInUse() - bytesInUseBefore
+    XCTAssertLessThan(
+      growth,
+      maximumGrowth,
+      "Receive loop retained \(growth) bytes while handling \(messageCount) messages"
+    )
+
+    conn.close()
+    try await fulfillmentOfOrThrow(closed)
+  }
+  #endif
 }
 
 fileprivate extension JSONRPCConnection {
