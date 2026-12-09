@@ -103,6 +103,7 @@ add_library(LanguageServerProtocol
   Requests/WorkspaceSymbolInfoRequest.swift
   Requests/WorkspaceSymbolNamesRequest.swift
   Requests/WorkspaceSymbolResolveRequest.swift
+  Requests/WorkspaceSymbolsForUSRsRequest.swift
   Requests/WorkspaceSymbolsRequest.swift
   Requests/WorkspaceTestsRefreshRequest.swift
   Requests/WorkspaceTestsRequest.swift
