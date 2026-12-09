@@ -60,6 +60,7 @@ add_library(LanguageServerProtocol
   Requests/GetReferenceDocumentRequest.swift
   Requests/HoverRequest.swift
   Requests/ImplementationRequest.swift
+  Requests/InactiveRegionsRequest.swift
   Requests/IndexedRenameRequest.swift
   Requests/InitializeRequest.swift
   Requests/InlayHintRefreshRequest.swift
