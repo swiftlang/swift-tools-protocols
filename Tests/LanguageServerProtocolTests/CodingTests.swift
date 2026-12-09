@@ -1096,6 +1096,41 @@ final class CodingTests: XCTestCase {
     )
   }
 
+  func testInactiveRegionsResponse() throws {
+    checkCoding(
+      InactiveRegionsResponse(regions: [
+        Position(line: 1, utf16index: 0)..<Position(line: 2, utf16index: 10),
+        Position(line: 5, utf16index: 0)..<Position(line: 5, utf16index: 4),
+      ]),
+      json: #"""
+        {
+          "regions" : [
+            {
+              "end" : {
+                "character" : 10,
+                "line" : 2
+              },
+              "start" : {
+                "character" : 0,
+                "line" : 1
+              }
+            },
+            {
+              "end" : {
+                "character" : 4,
+                "line" : 5
+              },
+              "start" : {
+                "character" : 0,
+                "line" : 5
+              }
+            }
+          ]
+        }
+        """#
+    )
+  }
+
   func testWorkspaceDocumentDiagnosticReport() throws {
     checkCoding(
       WorkspaceDocumentDiagnosticReport.full(
