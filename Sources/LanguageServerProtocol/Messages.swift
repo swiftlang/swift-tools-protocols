@@ -52,6 +52,7 @@ public let builtinRequests: [_RequestType.Type] = [
   GetReferenceDocumentRequest.self,
   HoverRequest.self,
   ImplementationRequest.self,
+  InactiveRegionsRequest.self,
   InitializeRequest.self,
   InlayHintRefreshRequest.self,
   InlayHintRequest.self,
