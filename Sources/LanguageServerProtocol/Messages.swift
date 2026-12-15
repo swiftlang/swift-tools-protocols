@@ -97,6 +97,7 @@ public let builtinRequests: [_RequestType.Type] = [
   WorkspaceSymbolInfoRequest.self,
   WorkspaceSymbolNamesRequest.self,
   WorkspaceSymbolResolveRequest.self,
+  WorkspaceSymbolsForUSRsRequest.self,
   WorkspaceSymbolsRequest.self,
   WorkspaceTestsRefreshRequest.self,
   WorkspaceTestsRequest.self,
