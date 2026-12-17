@@ -327,21 +327,27 @@ public final class JSONRPCConnection: Connection {
     self.receiveQueue.async {
       let parser = JSONMessageParser(decoder: self.decodeJSONRPCMessage)
       while true {
-        let data = orLog("Reading from \(self.name)") { try self.receiveFD.read(upToCount: parser.nextReadLength) }
-        guard let data, !data.isEmpty else {
+        let reachedEndOfFile: Bool = withAutoreleasePool {
+          let data = orLog("Reading from \(self.name)") { try self.receiveFD.read(upToCount: parser.nextReadLength) }
+          guard let data, !data.isEmpty else {
+            return true
+          }
+
+          orLog("Writing receive mirror file") {
+            try self.receiveMirrorFile?.write(contentsOf: data)
+          }
+
+          self.queue.sync {
+            if let message = parser.parse(chunk: data) {
+              self.handle(message)
+            }
+          }
+          return false
+        }
+        if reachedEndOfFile {
           // We have reached the end of `receiveFD`, close the connection.
           self.close()
           return
-        }
-
-        orLog("Writing receive mirror file") {
-          try self.receiveMirrorFile?.write(contentsOf: data)
-        }
-
-        self.queue.sync {
-          if let message = parser.parse(chunk: data) {
-            self.handle(message)
-          }
         }
       }
     }
@@ -750,4 +756,17 @@ public final class JSONRPCConnection: Connection {
       }
     }
   }
+}
+
+/// Runs `body` inside an autorelease pool on platforms that have autorelease pools.
+///
+/// On Darwin, `FileHandle.read(upToCount:)` autoreleases the `NSData` it reads into. The receive loop in
+/// `JSONRPCConnection.start` doesn't return to Dispatch while the connection is open, so nothing else releases these
+/// objects.
+private func withAutoreleasePool<Result>(_ body: () throws -> Result) rethrows -> Result {
+  #if canImport(ObjectiveC)
+  return try autoreleasepool(invoking: body)
+  #else
+  return try body()
+  #endif
 }
