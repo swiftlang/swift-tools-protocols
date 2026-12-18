@@ -22,6 +22,7 @@ private let requestTypes: [_RequestType.Type] = [
   CreateWorkDoneProgressRequest.self,
   InitializeBuildRequest.self,
   RegisterForChanges.self,
+  TextDocumentBuildSettingsRequest.self,
   TextDocumentSourceKitOptionsRequest.self,
   WorkspaceBuildTargetsRequest.self,
   WorkspaceWaitForBuildSystemUpdatesRequest.self,
