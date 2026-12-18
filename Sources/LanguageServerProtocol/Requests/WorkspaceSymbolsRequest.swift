@@ -180,8 +180,8 @@ public struct WorkspaceSymbol: ResponseType, Hashable {
   }
 }
 
-/// SourceKit-LSP-specific metadata stored in `WorkspaceSymbol.data`, used to resolve and display symbols
-/// that live in a generated Swift interface.
+/// SourceKit-LSP-specific metadata stored in `WorkspaceSymbol.data`, used to identify a symbol by USR and to resolve
+/// and display symbols that live in a generated Swift interface.
 ///
 /// **(LSP Extension)**
 public struct SourceKitWorkspaceSymbolData: LSPAnyCodable, Codable, Hashable, Sendable {

@@ -60,6 +60,7 @@ add_library(LanguageServerProtocol
   Requests/GetReferenceDocumentRequest.swift
   Requests/HoverRequest.swift
   Requests/ImplementationRequest.swift
+  Requests/InactiveRegionsRequest.swift
   Requests/IndexedRenameRequest.swift
   Requests/InitializeRequest.swift
   Requests/InlayHintRefreshRequest.swift
@@ -103,6 +104,7 @@ add_library(LanguageServerProtocol
   Requests/WorkspaceSymbolInfoRequest.swift
   Requests/WorkspaceSymbolNamesRequest.swift
   Requests/WorkspaceSymbolResolveRequest.swift
+  Requests/WorkspaceSymbolsForUSRsRequest.swift
   Requests/WorkspaceSymbolsRequest.swift
   Requests/WorkspaceTestsRefreshRequest.swift
   Requests/WorkspaceTestsRequest.swift
